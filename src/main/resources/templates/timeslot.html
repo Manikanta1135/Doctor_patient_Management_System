@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Date & Book Slots</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #2980b9;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--secondary);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .form-control {
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .slot {
+            padding: 1.2rem;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            margin: 0.5rem;
+        }
+
+        .available {
+            background: var(--primary);
+            color: white;
+        }
+
+        .available:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .unavailable {
+            background: #e74c3c;
+            color: white;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        #slotsContainer {
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body class="container py-4">
+<h1>Select Date & Available Time Slots</h1>
+
+<div class="mb-4">
+    <label for="appointmentDate" class="form-label">Select Date:</label>
+    <input type="date" id="appointmentDate" class="form-control">
+</div>
+
+<div id="slotsContainer" class="row g-3"></div>
+
+<script>
+    // Keep the existing JavaScript code unchanged
+    document.addEventListener("DOMContentLoaded", function () {
+        const slotsContainer = document.getElementById('slotsContainer');
+        const dateInput = document.getElementById('appointmentDate');
+
+        const defaultSlots = [
+            { time: "10:00 AM", availableSeats: 5 },
+            { time: "11:00 AM", availableSeats: 3 },
+            { time: "12:00 PM", availableSeats: 2 },
+            { time: "1:00 PM", availableSeats: 4 },
+            { time: "2:00 PM", availableSeats: 1 },
+        ];
+        let slotsByDate = {};
+
+        function displaySlots(date) {
+            slotsContainer.innerHTML = '';
+
+            if (!slotsByDate[date]) {
+                slotsByDate[date] = JSON.parse(JSON.stringify(defaultSlots));
+            }
+
+            slotsByDate[date].forEach((slot, index) => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = `col-md-4 slot ${slot.availableSeats > 0 ? 'available' : 'unavailable'}`;
+                slotDiv.textContent = `${slot.time} - Seats: ${slot.availableSeats}`;
+
+                if (slot.availableSeats > 0) {
+                    slotDiv.onclick = () => bookSlot(date, slot.time, index);
+                }
+
+                slotsContainer.appendChild(slotDiv);
+            });
+        }
+
+        function bookSlot(date, time, index) {
+            if (slotsByDate[date][index].availableSeats > 0) {
+                slotsByDate[date][index].availableSeats--;
+                alert(`You have selected ${time} on ${date}. Redirecting to appointment form.`);
+                window.location.href = `/appointments/form?date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`;
+                displaySlots(date);
+            } else {
+                alert(`No available seats for ${time}.`);
+            }
+        }
+
+        dateInput.addEventListener("change", function () {
+            const selectedDate = dateInput.value;
+            if (selectedDate) {
+                displaySlots(selectedDate);
+            }
+        });
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
